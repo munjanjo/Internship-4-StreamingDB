@@ -125,3 +125,22 @@ CREATE TABLE reviews (
     review_date DATE NOT NULL DEFAULT CURRENT_DATE,
     UNIQUE (user_id, title_id)
 );
+CREATE TYPE employee_type AS ENUM('editor','moderator','support','admin');
+CREATE TABLE employees(
+	id SERIAL PRIMARY KEY,
+	first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    birth_date DATE NOT NULL,
+	employee_role employee_type NOT NULL,
+	contact VARCHAR(100) NOT NULL,
+	nda_signed BOOLEAN NOT NULL DEFAULT false,
+	CHECK (employee_role <> 'moderator' OR birth_date <= CURRENT_DATE - INTERVAL '18 years')
+);
+CREATE TYPE premium_status AS ENUM('active','expired');
+CREATE TABLE premium_badges(
+	id SERIAL PRIMARY KEY,
+	user_id INT NOT NULL REFERENCES users(id),
+	activation_date DATE NOT NULL DEFAULT CURRENT_DATE,
+	status premium_status NOT NULL DEFAULT 'active'
+);
+
