@@ -40,3 +40,42 @@ CREATE TABLE episodes (
     length_minutes INT NOT NULL CHECK (length_minutes > 0),
     UNIQUE (season_id, episode_number)
 );
+CREATE TYPE role_type AS ENUM ('main', 'supporting', 'guest');
+
+CREATE TABLE people (
+    id SERIAL PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    country VARCHAR(100) NOT NULL,
+    birth_date DATE NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE roles (
+    id SERIAL PRIMARY KEY,
+    person_id INT NOT NULL REFERENCES people(id),
+    title_id INT NOT NULL REFERENCES titles(id),
+    character_name VARCHAR(100) NOT NULL,
+    role_type role_type NOT NULL,
+    UNIQUE (person_id, title_id, character_name, role_type)
+);
+CREATE TYPE video_quality AS ENUM ('SD', 'HD', 'UHD');
+
+CREATE TABLE plans (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE,
+    price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
+    max_screens INT NOT NULL CHECK (max_screens > 0),
+    quality video_quality NOT NULL,
+    description TEXT
+);
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    birth_date DATE NOT NULL CHECK (birth_date <= CURRENT_DATE - INTERVAL '16 years'),
+    city VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    country VARCHAR(100) NOT NULL
+);
