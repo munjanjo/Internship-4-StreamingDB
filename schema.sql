@@ -79,3 +79,49 @@ CREATE TABLE users (
     email VARCHAR(255) NOT NULL UNIQUE,
     country VARCHAR(100) NOT NULL
 );
+
+
+CREATE TYPE subscription_status AS ENUM ('active', 'expired', 'canceled');
+
+CREATE TABLE subscriptions (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id),
+    plan_id INT NOT NULL REFERENCES plans(id),
+    start_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    end_date DATE NOT NULL,
+    status subscription_status NOT NULL DEFAULT 'active',
+    total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
+    CHECK (end_date > start_date)
+);
+
+CREATE UNIQUE INDEX one_active_subscription_per_user
+ON subscriptions (user_id)
+WHERE status = 'active';
+
+CREATE TYPE purchase_type AS ENUM ('rental', 'purchase');
+
+CREATE TABLE orders (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id),
+    ordered_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0)
+);
+
+CREATE TABLE order_items (
+    id SERIAL PRIMARY KEY,
+    order_id INT NOT NULL REFERENCES orders(id),
+    title_id INT NOT NULL REFERENCES titles(id),
+    purchase_type purchase_type NOT NULL,
+    price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
+    quantity INT NOT NULL CHECK (quantity > 0)
+);
+
+CREATE TABLE reviews (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL REFERENCES users(id),
+    title_id INT NOT NULL REFERENCES titles(id),
+    rating INT NOT NULL CHECK (rating BETWEEN 1 AND 10),
+    comment TEXT,
+    review_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    UNIQUE (user_id, title_id)
+);
